@@ -109,10 +109,13 @@ flowchart LR
 ├── models/                     # 现成的苹果 AI 芯片 (Core ML ANE) 动漫高清模型与原版 MIT 滤镜
 │   ├── prebuilt/               # 免编译直接用的 4 个 .mlmodelc 模型（总计 240 KB，支持 macOS + iOS 18+）
 │   └── shaders/                # 上游 Anime4K 与 ArtCNN 原版 .glsl 着色器
-├── tools/                      # 3 把独立的 Apple Silicon 开发与评测小工具
+├── tools/                      # Apple Silicon 开发、评测与回归校验工具
 │   ├── glsl-to-coreml/         # 工具 1：动漫 .glsl 滤镜 -> 任意分辨率苹果 AI 芯片模型转换器与精度校验
 │   ├── apple-gpu-wattmeter/    # 工具 2：免 sudo 管理员密码的苹果显卡实时耗电测量仪
-│   └── anime-motion-scanner/   # 工具 3：ARM NEON 动漫静止画面与微动比例快速扫描器
+│   ├── anime-motion-scanner/   # 工具 3：ARM NEON 动漫静止画面与微动比例快速扫描器
+│   ├── ane-warmup/             # ANE 单模型懒预热、槽位复用与帧率路由验证
+│   ├── check-integration.py    # 独立源码、mpv 补丁与播放器模型一致性校验
+│   └── run-regression-gate.sh  # 轻量回归门禁（--ci 适配 GitHub VM，--hardware 跑真机 ANE 与回归）
 ├── plugin/                     # 播放器集成代码
 │   ├── aroha-video-plugin/     # Aroha 热插拔画质、滤镜与预补帧 Swift 插件源码
 │   └── mpv-apple-engine/       # 跨 Apple 平台 ANE 推理头 (aroha_neural.h/aroha_sr.h) 与 libmpv 补丁

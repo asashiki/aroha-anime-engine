@@ -42,6 +42,13 @@ swiftc -O plugin/aroha-video-plugin/{PreInterpWorker,PreInterpRegression}.swift 
 /tmp/check-preinterp
 ```
 
+也可通过 `tools/run-regression-gate.sh` 一键运行（`--ci` 适配 VM 环境，`--hardware` / `--all` 在 Apple Silicon 真机上额外执行 ANE 预热、Core ML 精度校验与离线补帧回归）：
+
+```bash
+bash tools/run-regression-gate.sh --ci
+bash tools/run-regression-gate.sh --hardware
+```
+
 播放器使用的构建链基于 [mpv-build 101582a](https://github.com/edde746/mpv-build/tree/101582ab6a0d162e57e8eac29dd00eadf42a18c3) 和 mpv 0.41.0。先应用基础 Apple 补丁，再按顺序应用本目录的 9001、9002。已使用旧版补丁的工作区需替换补丁并重新生成源树。在链接 Core ML 的目标中重建 libmpv 和 XCFramework，再构建 App。仅替换独立头文件不会更新已链接的库。
 
 可按阶段传入下面的路径，检查实际打过补丁的源树、播放器仓库和挂载的安装包：
