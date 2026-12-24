@@ -1,0 +1,47 @@
+name: Engine Regression
+
+on:
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "Target runner: macos-15 (VM-safe) or self-hosted (physical Apple Silicon ANE)"
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - self-hosted
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  vm-gate:
+    name: VM-Safe Gate (macos-15)
+    if: github.event_name != 'workflow_dispatch' || inputs.runner == 'macos-15'
+    uses: ./.github/workflows/ci.yml
+
+  # Physical Apple Silicon ANE + Core ML checks require a bare-metal runner.
+  # Trigger with runner=self-hosted, or set vars.ENABLE_SELF_HOSTED_ANE=true for weekly runs.
+  hardware-gate:
+    name: Physical Apple Silicon ANE Gate (self-hosted)
+    runs-on: [self-hosted, macOS, ARM64]
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.runner == 'self-hosted') ||
+      (github.event_name == 'schedule' && vars.ENABLE_SELF_HOSTED_ANE == 'true')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Print hardware info
+        run: |
+          sw_vers
+          sysctl -n machdep.cpu.brand_string
+          xcrun --sdk macosx --show-sdk-version
+
+      - name: Run full CI + hardware regression gate
+        run: bash tools/run-regression-gate.sh --all

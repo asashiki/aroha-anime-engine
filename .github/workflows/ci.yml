@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci:
+    name: Regression Gate (macos-15)
+    runs-on: macos-15
+    env:
+      # The image's default Xcode 16 cannot compile VTFrameProcessor.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Print toolchain info
+        run: |
+          sw_vers
+          python3 --version
+          xcrun --sdk macosx --show-sdk-version
+
+      - name: Ensure FFmpeg development libraries are available
+        run: |
+          command -v pkg-config >/dev/null || brew install pkgconf
+          pkg-config --exists libavformat libavcodec libavutil || brew install ffmpeg
+
+      - name: Run VM-safe regression gate
+        run: bash tools/run-regression-gate.sh --ci
